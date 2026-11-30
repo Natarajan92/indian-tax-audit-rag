@@ -135,6 +135,8 @@ def _extractive_answer(question: str, docs: List[Document]) -> tuple[str, int]:
 
 def normalize_citations(answer: str, n_docs: int) -> str:
     """Some models write fullwidth brackets or [1, 2]; make both [n] and drop numbers that don't exist."""
+    if "NOT_FOUND" not in answer[:20]:  # the marker is internal; never show it inside an answer
+        answer = re.sub(r"\s*NOT_FOUND\b[^.\n]*\.?", "", answer)
     answer = re.sub(r"\u3010(\d+)[^\u3011]*\u3011", r"[\1]", answer)
     answer = re.sub(r"\[(\d+(?:\s*,\s*\d+)+)\]",
                     lambda m: "".join(f"[{x.strip()}]" for x in m.group(1).split(",")), answer)

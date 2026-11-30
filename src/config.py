@@ -15,12 +15,13 @@ INDEX_DIR = ROOT / "index"
 NEBIUS_API_KEY = os.getenv("NEBIUS_API_KEY", "").strip()
 NEBIUS_BASE_URL = os.getenv("NEBIUS_BASE_URL", "https://api.tokenfactory.nebius.com/v1/")
 EMBED_MODEL = os.getenv("EMBED_MODEL", "Qwen/Qwen3-Embedding-8B")
-CHAT_MODEL = os.getenv("CHAT_MODEL", "Qwen/Qwen3-30B-A3B-Instruct-2507")
+CHAT_MODEL = os.getenv("CHAT_MODEL", "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast")
 # Optional reasoning setting for CHAT_MODEL ("none" turns hidden reasoning off; blank = don't send it).
-CHAT_REASONING = os.getenv("CHAT_REASONING", "").strip()
+CHAT_REASONING = os.getenv("CHAT_REASONING", "none").strip()
 # Takes over if CHAT_MODEL doesn't start replying, errors or returns a blank answer.
 FALLBACK_MODEL = os.getenv("FALLBACK_MODEL", "Qwen/Qwen3-30B-A3B-Instruct-2507").strip()
-JUDGE_MODEL = os.getenv("JUDGE_MODEL", CHAT_MODEL)
+# Use a different model family from CHAT_MODEL: a model must not grade itself.
+JUDGE_MODEL = os.getenv("JUDGE_MODEL", "zai-org/GLM-5.3")
 
 # Pinecone (dense store). EMBED_DIM must equal the index dimension; Qwen3-Embedding supports
 # shortened vectors (native 4096). Changing it needs a new index and a re-ingest.
