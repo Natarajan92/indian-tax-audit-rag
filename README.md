@@ -19,7 +19,7 @@
 | **Chunking + embedding** | `RecursiveCharacterTextSplitter`, 2,400 chars (~600 tokens), 300 overlap, separators prefer FAQ boundaries. Title prefixed to every chunk. Embeddings: Nebius `Qwen/Qwen3-Embedding-8B` at its native 4096 dimensions. Offline fallback: TF-IDF + SVD. |
 | **Retrieve** | **Pinecone** serverless (cosine, 4096) for dense + BM25 (tokenizer keeps `80TTB`, `10(13A)` intact), fused with weighted RRF (0.5/0.5). The top 10 fused candidates are **reranked by the LLM** (0-10 scores in one call); the best 5 scoring >= 5 go to the generator. Why Pinecone: a managed, persistent index shared by every deployment, with metadata on each vector and id-level upserts and deletes, instead of a local FAISS file rebuilt in full each time. |
 | **Grade / route** | LangGraph: `retrieve -> rerank -> generate | refuse`. Reranking and relevance grading are one LLM call, so reranking adds no extra step. No relevant chunk -> refusal. The generator can also return `NOT_FOUND` -> refusal. |
-| **Generate** | Nebius `Qwen/Qwen3-30B-A3B-Instruct-2507`, temperature 0, source-only answers with `[n]` citations under 120 words. Citation numbers that don't exist are removed. The answer is streamed as it is written. Connections are reused, stalled calls get backup requests (a different model for generation), query embeddings are cached, and the index is loaded at startup. Target < 8 s; hard limit 25 s. |
+| **Generate** | Nebius `DeepSeek-V4.1-Flash-1017-fast` (reasoning off), temperature 0, with `Qwen3-30B-A3B` as backup; source-only answers with `[n]` citations under 120 words. Citation numbers that don't exist are removed. The answer is streamed as it is written. Connections are reused, stalled calls get backup requests (a different model for generation), query embeddings are cached, and the index is loaded at startup. Target < 8 s; hard limit 25 s. |
 | **Evaluate** | 19 questions (9 direct, 2 ambiguous, 1 multi-doc, 3 GST, 4 unanswerable). Hit@5, MRR before/after rerank, keyword accuracy, refusals, valid citations, faithfulness (independent LLM judge), latency. Timeouts count as failures. `eval/report_nebius.md` includes a failure analysis generated from the rows. |
 
 ## Architecture
@@ -57,40 +57,41 @@ runs offline with LSA embeddings in a local FAISS file and extractive answers. R
 
 ## Results
 
-Same 15 questions before and after, one run each, `Qwen/Qwen3-30B-A3B-Instruct-2507`:
+Faithfulness is scored by GLM-5.3, a different model family from the answer model.
 
-| Metric | Before (FAISS, 17 docs) | After (Pinecone + rerank, 50 docs) | After, all 19 questions |
+### Before and after
+
+| Metric | First version: FAISS, 17 docs, Qwen | Final: Pinecone, rerank, 50 docs, DeepSeek (same 15 questions) | Final, all 19 |
 |---|---|---|---|
-| Retrieval hit@5 | 12/12 | 12/12 | 15/15 |
-| Answered when answerable | 12/12 | 11/12 (Q10 timed out) | 14/15 |
-| Keyword accuracy | 11/12 | 9/12 (Q4, Q10, Q12) | 12/15 |
-| Correct refusals | 3/3 | 2/3 (Q13, see below) | 3/4 |
-| Answers with a valid citation | not measured | 100% | 100% |
-| Faithfulness, independent judge (DeepSeek-V4-Pro) | 90.7% and 96.2% (two runs) | 96.7% | **97.4%** |
-| Median latency | 4.6 s | 4.4 s | **3.7 s** |
-| Slowest answer | 8.6 s | 7.5 s | **7.5 s** |
-| Over 8 s | 2 | **0** | **0** |
-| Timed out (counted as failed) | no deadline | 1 | 1 |
+| Retrieval hit@5 | 12 of 12 | 12 of 12 | 15 of 15 |
+| Answered when answerable | 12 of 12 | 12 of 12 | 15 of 15 |
+| Expected keywords present | 11 of 12 | 11 of 12 | 14 of 15 |
+| Correct refusals | 3 of 3 | 2 of 3 | 3 of 4 |
+| Faithfulness (GLM judge) | 94.4% | 100% | 100% |
+| Median time | 4.6 s | 3.6 s | 3.3 s |
+| Slowest answer | 8.6 s | 5.5 s | 5.5 s |
+| Over 8 s | 2 | 0 | 0 |
 
-The "before" eval reported 100% faithfulness, but there the model graded its own answers. The figures
-above use a different model family as judge, so they are the ones to quote. The second 96.2% run left
-some answers unscored.
+The first version's faithfulness was measured in a separate run of the same pipeline.
 
-**Reranking** (16 reworded FAQ questions with a known correct chunk): hit@5 11 -> 14, MRR 0.62 -> 0.71.
+### Choosing the model (held-out questions, GLM judge)
 
-**Latency stress test** (57 answers, 3 passes): median 4.3 s, p90 6.4 s, max 7.5 s, 1 timed out,
-2 fell back to keyword-only search, 2 skipped reranking.
+| | Qwen3-30B | DeepSeek-V4.1-Flash-fast |
+|---|---|---|
+| Faithfulness | 91.1% (3 answers unscored) | 96.4% (1 unscored) |
+| Faithfulness on the 12 questions scored for both | 91.4% | 100% |
+| Retrieval hit@5 | 14 of 16 | 16 of 16 |
+| Median and slowest time | 5.3 s and 8.1 s | 2.6 s and 4.4 s |
+| Price per million tokens (in / out) | $0.10 / $0.30 | $0.60 / $2.40 |
 
-**Read the latency rows with care.** They come from an earlier version that cut every request off at
-7.5 s, measured while the model provider was fast. When the provider slowed down later the same day,
-that cutoff discarded answers that were still being written, and most questions failed. The current code
-streams the answer, keeps it, and gives up only after 25 s, so slow answers now show up as slow. On this
-code with Qwen, a 19-question run answered everything: median 6.8 s, max 8.9 s, 4 over the 8 s target,
-and 7 skipped reranking. **The < 8 s target is therefore not yet met reliably with Qwen.** A faster model
-(DeepSeek-V4.1-Flash-fast, reasoning off) answered 57 of 57 with median 2.8 s and max 6.7 s; its answer
-quality is still being compared.
+Qwen also made errors that matter to a taxpayer. It said a return can be corrected only once; the source says any number of times.
 
-See `docs/project_doc.md` for the failure analysis.
+### Reranking and latency
+
+- **Reranking** (exact chunk, 16 reworded questions, Qwen as reranker): hit@5 rose from 11 to 14 and MRR from 0.62 to 0.71.
+- **Latency stress test** (57 answers with DeepSeek): median 2.8 s, 90th percentile 3.9 s, slowest 6.7 s, none over 8 s, none failed. One used keyword search only because an embedding call was slow.
+
+See [docs/project_doc.md](docs/project_doc.md) for the failure analysis and iterations.
 
 ## Layout
 
