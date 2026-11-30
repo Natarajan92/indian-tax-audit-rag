@@ -1,23 +1,23 @@
 {
   "summary": {
     "mode": "nebius",
-    "chat_model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
-    "judge_model": "deepseek-ai/DeepSeek-V4-Pro-0813",
+    "chat_model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+    "judge_model": "zai-org/GLM-5.3",
     "n_questions": 19,
     "retrieval_hit_rate@5": 1.0,
     "doc_MRR_before_rerank": 0.967,
     "doc_MRR_after_rerank": 0.967,
-    "answered_when_answerable": 0.933,
-    "keyword_accuracy": 0.8,
+    "answered_when_answerable": 1.0,
+    "keyword_accuracy": 0.933,
     "refusal_accuracy_unanswerable": 0.75,
     "answers_with_valid_citation": 1.0,
-    "mean_faithfulness": 0.974,
+    "mean_faithfulness": 1.0,
     "faithfulness_unscored": 0,
-    "p50_latency_s": 3.74,
-    "max_latency_s": 7.51,
+    "p50_latency_s": 3.28,
+    "max_latency_s": 5.53,
     "over_8s": 0,
-    "timed_out": 1,
-    "degraded_answers": 0
+    "timed_out": 0,
+    "degraded_answers": 1
   },
   "rows": [
     {
@@ -25,7 +25,7 @@
       "type": "direct",
       "question": "How much deduction can I claim under section 80TTA?",
       "answerable": true,
-      "answer": "Under Section 80TTA, an individual or HUF can claim a deduction equal to the interest credited to their savings bank account or \u20b9 10,000, whichever is lower [1][3][4]. This deduction is available only to non-senior citizens and not to senior citizens, who are eligible for Section 80TTB instead [1]. The deduction is not available under the alternative tax regime (Section 115BAC) [2].",
+      "answer": "Under Section 80TTA, the assessee can claim a deduction equal to the interest credited to the savings account or Rs. 10,000, whichever is lower [1][2][3][4]. The deduction is on interest from a savings bank account (not a time deposit) held with a banking company, a co-operative society engaged in banking business, or a post office [1]. It is available to an individual (other than a senior citizen) or HUF, irrespective of residential status [1][2]. A resident senior citizen cannot claim it and must use Section 80TTB instead [1]. It cannot be claimed if income is computed under section 115BAC(1A), the default tax regime, unless the assessee opts out under section 115BAC(6) [5].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -35,35 +35,36 @@
       "rank_reranked": 1,
       "keywords_ok": true,
       "missing_keywords": [],
-      "faithfulness": 0.75,
-      "unsupported": [
-        "This deduction is available only to non-senior citizens and not to senior citizens, who are eligible for Section 80TTB instead"
-      ],
+      "faithfulness": 1.0,
+      "unsupported": [],
       "retrieved": [
-        "it_faqs_on_section_80tta_and_section_80ttb",
         "it_faqs_on_section_80tta_and_section_80ttb",
         "efiling_individual_return_applicable_0",
         "efiling_individual_return_applicable_1",
-        "efiling_individual_business_profession"
+        "efiling_individual_business_profession",
+        "it_faqs_on_section_80tta_and_section_80ttb"
       ],
       "citations": [
         "it_faqs_on_section_80tta_and_section_80ttb#0",
-        "it_faqs_on_section_80tta_and_section_80ttb#1",
         "efiling_individual_return_applicable_0#10",
-        "efiling_individual_return_applicable_1#12"
+        "efiling_individual_return_applicable_1#12",
+        "efiling_individual_business_profession#12",
+        "it_faqs_on_section_80tta_and_section_80ttb#1"
       ],
-      "fallbacks": [],
+      "fallbacks": [
+        "bm25_only"
+      ],
       "timings": {
-        "retrieve_s": 0.88,
-        "rerank_s": 1.53,
-        "generate_s": 2.03,
-        "total_s": 4.44
+        "retrieve_s": 3.82,
+        "rerank_s": 0.75,
+        "generate_s": 0.95,
+        "total_s": 5.53
       },
-      "latency_s": 4.44,
+      "latency_s": 5.53,
       "problems": [
         [
-          "unsupported claim",
-          "This deduction is available only to non-senior citizens and not to senior citizens, who are eligible for Section 80TTB instead"
+          "degraded",
+          "bm25_only"
         ]
       ]
     },
@@ -72,7 +73,7 @@
       "type": "direct",
       "question": "Which deduction is available to a senior citizen on interest from fixed deposits and what is the limit?",
       "answerable": true,
-      "answer": "A senior citizen can claim a deduction under Section 80TTB on interest earned from fixed deposits held with banks, post offices, or co-operative banks [2][4]. The deduction is allowed up to a maximum of \u20b9 50,000 or the actual interest earned, whichever is lower [2][4]. This benefit is available only to resident senior citizens aged 60 years or more during the previous year [2][4].",
+      "answer": "A resident senior citizen (age 60 years or more at any time during the previous year) can claim a deduction under section 80TTB on interest from fixed deposits held with a banking company, a co-operative society engaged in banking business, or a post office [3][4]. The deduction is the interest credited or \u20b9 50,000, whichever is lower [3][4]. Both savings and fixed deposit interest are eligible [1][2]. However, it cannot be claimed if income is computed under section 115BAC(1A), the default tax regime, unless the assessee opts out under section 115BAC(6) [3].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -86,23 +87,25 @@
       "unsupported": [],
       "retrieved": [
         "efiling_individual_return_applicable_2",
-        "it_faqs_on_section_80tta_and_section_80ttb",
         "it_faqs_for_senior_citizens",
+        "it_faqs_on_section_80tta_and_section_80ttb",
         "it_faqs_on_section_80tta_and_section_80ttb",
         "efiling_individual_return_applicable_2"
       ],
       "citations": [
-        "it_faqs_on_section_80tta_and_section_80ttb#0",
-        "it_faqs_on_section_80tta_and_section_80ttb#1"
+        "efiling_individual_return_applicable_2#12",
+        "it_faqs_for_senior_citizens#1",
+        "it_faqs_on_section_80tta_and_section_80ttb#1",
+        "it_faqs_on_section_80tta_and_section_80ttb#0"
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.78,
-        "rerank_s": 1.28,
-        "generate_s": 1.47,
-        "total_s": 3.54
+        "retrieve_s": 1.51,
+        "rerank_s": 1.26,
+        "generate_s": 0.84,
+        "total_s": 3.61
       },
-      "latency_s": 3.54,
+      "latency_s": 3.61,
       "problems": []
     },
     {
@@ -110,7 +113,7 @@
       "type": "direct",
       "question": "What is the rate of interest charged under section 234A?",
       "answerable": true,
-      "answer": "The rate of interest charged under Section 234A is 1% per month or part thereof [1].",
+      "answer": "Simple interest shall be charged at the rate of 1% per month or part thereof under section 234A [1].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -134,12 +137,12 @@
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 1.4,
-        "rerank_s": 1.4,
-        "generate_s": 0.72,
-        "total_s": 3.52
+        "retrieve_s": 1.03,
+        "rerank_s": 0.61,
+        "generate_s": 0.61,
+        "total_s": 2.25
       },
-      "latency_s": 3.52,
+      "latency_s": 2.25,
       "problems": []
     },
     {
@@ -147,7 +150,7 @@
       "type": "direct",
       "question": "What is the time limit to buy a new house to claim exemption under section 54?",
       "answerable": true,
-      "answer": "To claim exemption under Section 54, the taxpayer must purchase a new house within one year before or two years after the date of transfer of the old house [1][2].",
+      "answer": "To claim exemption under section 54, the taxpayer should purchase another house within a period of one year before or two years after the date of transfer of the old house, or construct another house within a period of three years from the date of transfer [1][2].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -155,10 +158,8 @@
       "retrieval_hit@5": true,
       "rank_fused": 1,
       "rank_reranked": 1,
-      "keywords_ok": false,
-      "missing_keywords": [
-        "three years"
-      ],
+      "keywords_ok": true,
+      "missing_keywords": [],
       "faithfulness": 1.0,
       "unsupported": [],
       "retrieved": [
@@ -166,7 +167,7 @@
         "it_faqs_on_exemption_available_from_capital_gains",
         "it_faqs_on_exemption_available_from_capital_gains",
         "it_faqs_on_exemption_available_from_capital_gains",
-        "it_faqs_on_capital_gains"
+        "it_faqs_on_exemption_available_from_capital_gains"
       ],
       "citations": [
         "it_faqs_on_exemption_available_from_capital_gains#1",
@@ -174,25 +175,20 @@
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.82,
-        "rerank_s": 1.73,
-        "generate_s": 0.97,
-        "total_s": 3.52
+        "retrieve_s": 1.05,
+        "rerank_s": 1.13,
+        "generate_s": 0.67,
+        "total_s": 2.85
       },
-      "latency_s": 3.52,
-      "problems": [
-        [
-          "incomplete answer",
-          "missing: three years"
-        ]
-      ]
+      "latency_s": 2.85,
+      "problems": []
     },
     {
       "id": 5,
       "type": "direct",
       "question": "Are cash gifts received from friends taxable?",
       "answerable": true,
-      "answer": "Yes, cash gifts received from friends are taxable [2][3]. Gifts from friends are not considered gifts from relatives as defined under the Income-tax Act, 1961 [5]. If the aggregate value of such gifts received during the year exceeds Rs. 50,000, the entire amount is chargeable to tax [2][3]. There is no exemption for gifts from friends on occasions like birthdays or anniversaries [1]. Hence, such gifts are taxable if the aggregate exceeds Rs. 50,000 [2].",
+      "answer": "Yes. A friend is not a relative as defined in the list, so gifts received from friends will be charged to tax if the other criteria of taxing gifts are satisfied [1][2]. The criteria: sum of money received without consideration where the aggregate value received during the year exceeds Rs. 50,000 [3]. Taxability is determined on the aggregate value received during the year, not on each individual gift, and if the aggregate exceeds Rs. 50,000 the whole aggregate value is charged to tax [1]. Gifts from relatives are not charged to tax [1].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -213,18 +209,17 @@
       ],
       "citations": [
         "it_faqs_on_gifts_received_by_an_individual_or_huf#3",
-        "it_faqs_on_gifts_received_by_an_individual_or_huf#0",
-        "it_faqs_on_gifts_received_by_an_individual_or_huf#1",
-        "it_faqs_on_gifts_received_by_an_individual_or_huf#8"
+        "it_faqs_on_gifts_received_by_an_individual_or_huf#8",
+        "it_faqs_on_gifts_received_by_an_individual_or_huf#0"
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.8,
-        "rerank_s": 1.4,
-        "generate_s": 2.3,
-        "total_s": 4.51
+        "retrieve_s": 1.67,
+        "rerank_s": 1.21,
+        "generate_s": 0.79,
+        "total_s": 3.67
       },
-      "latency_s": 4.51,
+      "latency_s": 3.67,
       "problems": []
     },
     {
@@ -232,7 +227,7 @@
       "type": "direct",
       "question": "What is the monthly rent threshold above which TDS must be deducted under section 194-I?",
       "answerable": true,
-      "answer": "The monthly rent threshold above which TDS must be deducted under section 194-I is Rs. 50,000 per month or part of a month [3]. If the rent paid or payable exceeds this amount, TDS is required to be deducted [1]. This threshold applies to each owner individually in case of joint owners with definite and ascertainable shares [1].",
+      "answer": "Under section 194-I, tax must be deducted if the amount paid or payable exceeds Rs. 50,000 per month or part of month during the financial year [1][2]. In the case of joint owners, this Rs. 50,000 threshold applies to each owner individually if their share in the property is definite and ascertainable [1].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -257,12 +252,12 @@
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.81,
-        "rerank_s": 1.28,
-        "generate_s": 1.57,
-        "total_s": 3.66
+        "retrieve_s": 1.93,
+        "rerank_s": 0.58,
+        "generate_s": 0.68,
+        "total_s": 3.2
       },
-      "latency_s": 3.66,
+      "latency_s": 3.2,
       "problems": []
     },
     {
@@ -270,7 +265,7 @@
       "type": "direct",
       "question": "Who can file ITR-1 Sahaj?",
       "answerable": true,
-      "answer": "A Resident Individual whose total income does not exceed \u20b950 lakh and who has income from salary/pension, one house property, agricultural income up to \u20b95,000, long-term capital gains under Section 112A up to \u20b91.25 lakh, interest from savings accounts, deposits, family pension, or other specified sources (excluding lottery, racehorses, or income under Section 115BBDA/115BBE) can file ITR-1 (Sahaj) [1][2][3][4]. The individual must not be a Director, NRI, RNOR, or have income from more than one house property, unlisted equity shares, business/profession, or brought-forward losses [1][3][4]. Taxpayers can opt in/out of the new tax regime by ticking the relevant box in the form without filing any additional form [5].",
+      "answer": "ITR-1 (SAHAJ) can be used by a Resident (other than Not Ordinarily Resident) Individual whose total income does not exceed \u20b950 lakh [3][5]. The income must be from salary/pension, up to two house properties, other sources (interest, family pension, dividend etc.), agricultural income up to \u20b95,000, and long-term capital gains u/s 112A up to \u20b91.25 lakh [1][3][5]. Clubbed income of spouse or minor can be included only if it falls within these categories [1][2].\n\nIt cannot be used by a Non-resident or Not Ordinarily Resident, a Director of a company, someone with total income exceeding \u20b950 lakh, income from more than two house properties, unlisted equity shares, business or profession income, short-term capital gains, or brought-forward/carried-forward losses [1][3][4].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -287,23 +282,23 @@
         "efiling_how_to_file_itr1_form_sahaj",
         "efiling_individual_return_applicable_1",
         "efiling_how_to_file_itr1_form_sahaj",
-        "efiling_e_filing_itr1_form_sahaj_faq"
+        "it_faqs_on_filing_the_return_of_income"
       ],
       "citations": [
         "it_faqs_on_filing_the_return_of_income#4",
         "efiling_how_to_file_itr1_form_sahaj#0",
         "efiling_individual_return_applicable_1#0",
         "efiling_how_to_file_itr1_form_sahaj#1",
-        "efiling_e_filing_itr1_form_sahaj_faq#0"
+        "it_faqs_on_filing_the_return_of_income#1"
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.86,
-        "rerank_s": 1.3,
-        "generate_s": 2.83,
-        "total_s": 5.0
+        "retrieve_s": 1.67,
+        "rerank_s": 1.15,
+        "generate_s": 0.73,
+        "total_s": 3.56
       },
-      "latency_s": 5.0,
+      "latency_s": 3.56,
       "problems": []
     },
     {
@@ -311,7 +306,7 @@
       "type": "direct",
       "question": "Is leave encashment taxable?",
       "answerable": true,
-      "answer": "Leave encashment received while in service is taxable as salary [1]. Leave encashment received at the time of retirement is exempt in the hands of a Government employee [1]. For non-Government employees, leave encashment is exempt subject to the limits prescribed under the Income-tax Law [1].",
+      "answer": "Leave encashment is taxable as salary if received while in service [1]. Leave encashment received at the time of retirement is exempt in the hands of a Government employee [1]. In the hands of a non-Government employee, leave encashment will be exempt subject to the limit prescribed in this behalf under the Income-tax Law [1].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -327,7 +322,7 @@
         "it_faqs_on_salary_income",
         "it_faqs_on_salary_income",
         "it_faqs_on_salary_income",
-        "itp_form10e_user_manual",
+        "it_faqs_on_salary_income",
         "it_faqs_on_salary_income"
       ],
       "citations": [
@@ -335,12 +330,12 @@
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.79,
-        "rerank_s": 2.4,
-        "generate_s": 1.39,
-        "total_s": 4.59
+        "retrieve_s": 1.13,
+        "rerank_s": 1.02,
+        "generate_s": 0.63,
+        "total_s": 2.78
       },
-      "latency_s": 4.59,
+      "latency_s": 2.78,
       "problems": []
     },
     {
@@ -348,7 +343,7 @@
       "type": "direct",
       "question": "What is the penalty fee if I don't link Aadhaar with PAN?",
       "answerable": true,
-      "answer": "The penalty fee for not linking Aadhaar with PAN depends on the date of intimation:\n\n- If intimation is made between 01-04-2022 and 30-06-2022, the fee is Rs. 500 [5].\n- If intimation is made after 30-06-2022, the fee is Rs. 1,000 [5].\n\nThis fee is levied under Section 234H of the Income-tax Act, 1961, and is in addition to the consequence of PAN becoming inoperative [5]. The due date for intimation was 31-03-2022, so all cases after this date attract the higher fee of Rs. 1,000 [3][5].",
+      "answer": "If PAN is not linked with Aadhaar by the due date, a fee under section 234H applies, maximum of Rs. 1,000 [1][2]. As per Rule 114(5A), the fee is Rs. 500 if intimation is made between 01-04-2022 and 30-06-2022, and Rs. 1,000 in all other cases [1][2]. This fee is in addition to other consequences if PAN becomes inoperative due to non-intimation of Aadhaar [1].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -358,84 +353,73 @@
       "rank_reranked": 1,
       "keywords_ok": true,
       "missing_keywords": [],
-      "faithfulness": 0.8571428571428571,
-      "unsupported": [
-        "All cases after 31-03-2022 attract the higher fee of Rs. 1,000"
-      ],
+      "faithfulness": 1.0,
+      "unsupported": [],
       "retrieved": [
         "it_faqs_on_permanent_account_number",
         "it_faqs_on_permanent_account_number",
         "it_faqs_on_permanent_account_number",
-        "itp_refund_status_manual",
+        "it_faqs_on_penalty_provision_under_it_act",
         "it_faqs_on_permanent_account_number"
       ],
       "citations": [
-        "it_faqs_on_permanent_account_number#6",
+        "it_faqs_on_permanent_account_number#7",
         "it_faqs_on_permanent_account_number#19"
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.79,
-        "rerank_s": 1.53,
-        "generate_s": 3.41,
-        "total_s": 5.74
+        "retrieve_s": 2.95,
+        "rerank_s": 1.03,
+        "generate_s": 0.62,
+        "total_s": 4.6
       },
-      "latency_s": 5.74,
-      "problems": [
-        [
-          "unsupported claim",
-          "All cases after 31-03-2022 attract the higher fee of Rs. 1,000"
-        ]
-      ]
+      "latency_s": 4.6,
+      "problems": []
     },
     {
       "id": 10,
       "type": "ambiguous",
       "question": "Do I have to pay advance tax?",
       "answerable": true,
-      "answer": "Sorry, the model service was too slow to answer in time. Please try again.",
+      "answer": "Whether you must pay advance tax depends on your tax liability and type of income:\n\n- Every person (individual, firm, company, etc.) whose estimated tax liability for the year, after TDS, is Rs. 10,000 or more must pay tax in advance in instalments [1].\n- Individuals having only salary income are not required to pay advance tax, as the employer deducts and deposits TDS [1].\n- A resident senior citizen (an individual of the age of 60 years or above during the financial year) not having any income from business or profession is not liable to pay advance tax [3].\n- Taxpayers who opted for the presumptive scheme under section 44AD or 44ADA are liable to pay 100% of advance tax by 15th March [3].",
       "refused": false,
-      "timed_out": true,
+      "timed_out": false,
       "truncated": false,
       "correct_refusal": true,
       "retrieval_hit@5": true,
       "rank_fused": 1,
       "rank_reranked": 1,
-      "keywords_ok": null,
-      "missing_keywords": [
-        "10,000"
-      ],
-      "faithfulness": null,
+      "keywords_ok": true,
+      "missing_keywords": [],
+      "faithfulness": 1.0,
       "unsupported": [],
       "retrieved": [
         "it_faq_on_advance_tax",
         "it_faq_on_advance_tax",
-        "it_faqs_on_interest_under_section_234a_234b_234c_and_234d",
         "it_faq_on_advance_tax",
-        "it_faq_on_advance_tax"
+        "it_faqs_on_interest_under_section_234a_234b_234c_and_234d",
+        "it_faqs_on_computation_of_tax"
       ],
-      "citations": [],
+      "citations": [
+        "it_faq_on_advance_tax#6",
+        "it_faq_on_advance_tax#0"
+      ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.96,
-        "rerank_s": 2.42,
-        "generate_s": 4.12,
-        "total_s": 7.51
+        "retrieve_s": 2.02,
+        "rerank_s": 1.2,
+        "generate_s": 1.13,
+        "total_s": 4.36
       },
-      "latency_s": 7.51,
-      "problems": [
-        [
-          "latency",
-          "hit the deadline, no answer returned"
-        ]
-      ]
+      "latency_s": 4.36,
+      "problems": []
     },
     {
       "id": 11,
       "type": "ambiguous",
       "question": "How long do I need to hold shares for them to be long term?",
       "answerable": true,
-      "answer": "For shares listed on a recognized stock exchange in India, units of equity-oriented mutual funds, listed securities like debentures and Government securities, Units of UTI, and Zero Coupon Bonds, the holding period for long-term capital asset is 12 months [3][1][2]. \n\nFor unlisted shares in a company, the holding period is 24 months [1][2][3]. \n\nFor immovable property (land or building or both), the holding period is 24 months [1][2][3]. \n\nThese rules apply from July 23, 2024 [1][2].",
+      "answer": "It depends on the type of shares and the date of transfer.\n\n- **Listed shares (equity or preference) in a recognised stock exchange in India:** the period of holding is **12 months** instead of 36 months (up to July 22, 2024) or instead of 24 months (from July 23, 2024) [1][2][3].\n- **Unlisted shares in a company:** the period of holding is **24 months** instead of 36 months [1][2][3].\n\nSo listed shares held for **more than 12 months** are long-term; unlisted shares must be held for **more than 24 months** [1][2][3].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -451,8 +435,8 @@
         "it_faqs_on_capital_gains",
         "it_faqs_on_capital_gains",
         "efiling_e_filing_itr2_form_faq",
-        "it_faqs_in_respect_of_filling_up_of_the_income_tax_return_forms",
-        "efiling_how_to_file_itr1_form_sahaj"
+        "it_faqs_on_capital_gains",
+        "it_faqs_on_charitable_or_religious_trusts"
       ],
       "citations": [
         "it_faqs_on_capital_gains#2",
@@ -461,12 +445,12 @@
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 1.01,
-        "rerank_s": 1.83,
-        "generate_s": 3.1,
-        "total_s": 5.95
+        "retrieve_s": 3.26,
+        "rerank_s": 1.21,
+        "generate_s": 0.83,
+        "total_s": 5.31
       },
-      "latency_s": 5.95,
+      "latency_s": 5.31,
       "problems": []
     },
     {
@@ -474,7 +458,7 @@
       "type": "multi_doc",
       "question": "If my wife earns interest on money I gifted her, is that gift taxable for her and whose income is the interest?",
       "answerable": true,
-      "answer": "The gift of money by you to your wife is not taxable in her hands [4][5]. However, the interest earned on the gifted money will be clubbed with your income under section 64(1)(iv) of the Income-tax Act, 1961, as the transfer was made without adequate consideration to your spouse [2][1]. This clubbing applies even if the form of the asset changes (e.g., money invested in debentures) [2][1]. Thus, the interest income will be taxed in your hands, not hers [1][2].",
+      "answer": "Under section 64(1)(iv), if an individual transfers an asset (other than house property) to his or her spouse otherwise than for adequate consideration, income from such asset is clubbed with the transferor's income [2]. A gift is a transfer without adequate consideration, so interest on money gifted to your wife will be clubbed with your income [1]. Clubbing applies even if the form of asset is changed by the transferee-spouse, e.g. gifted money invested in debentures \u2014 the interest is clubbed with the husband's income [1][2]. The sources do not state whether the gifted amount itself is taxable for her.",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -491,24 +475,22 @@
       "retrieved": [
         "it_faqs_on_clubbing_of_income",
         "it_faqs_on_clubbing_of_income",
-        "it_faqs_on_clubbing_of_income",
         "it_faqs_on_gifts_received_by_an_individual_or_huf",
+        "it_faqs_on_clubbing_of_income",
         "it_faqs_on_gifts_received_by_an_individual_or_huf"
       ],
       "citations": [
         "it_faqs_on_clubbing_of_income#3",
-        "it_faqs_on_clubbing_of_income#2",
-        "it_faqs_on_gifts_received_by_an_individual_or_huf#0",
-        "it_faqs_on_gifts_received_by_an_individual_or_huf#3"
+        "it_faqs_on_clubbing_of_income#2"
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.77,
-        "rerank_s": 1.73,
-        "generate_s": 2.77,
-        "total_s": 5.27
+        "retrieve_s": 2.24,
+        "rerank_s": 0.67,
+        "generate_s": 0.82,
+        "total_s": 3.74
       },
-      "latency_s": 5.27,
+      "latency_s": 3.74,
       "problems": [
         [
           "incomplete answer",
@@ -521,7 +503,7 @@
       "type": "unanswerable",
       "question": "What is the GST rate on restaurant food?",
       "answerable": false,
-      "answer": "The GST rate on restaurant food is 5% without ITC [2]. This rate applies to restaurant and outdoor catering services, which are specified as services eligible for the 5% rate without ITC [1].",
+      "answer": "Restaurant and outdoor catering services are among the reselling services on which the ITC block is lifted, so a reseller may claim input tax credit for the same category of input service [1]. However, the sources do not state the GST rate on restaurant food; they only refer to \"specified services taxable at 5%\" [1]. NOT_FOUND for the rate itself.",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -541,17 +523,16 @@
         "gst_faq_56th_council_2025"
       ],
       "citations": [
-        "gst_57th_council_faq_2026#39",
-        "gst_faq_56th_council_2025#12"
+        "gst_57th_council_faq_2026#39"
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.75,
-        "rerank_s": 1.45,
-        "generate_s": 1.26,
-        "total_s": 3.46
+        "retrieve_s": 1.24,
+        "rerank_s": 1.09,
+        "generate_s": 0.73,
+        "total_s": 3.06
       },
-      "latency_s": 3.46,
+      "latency_s": 3.06,
       "problems": [
         [
           "missed refusal",
@@ -577,21 +558,20 @@
       "faithfulness": null,
       "unsupported": [],
       "retrieved": [
-        "it_faqs_on_charitable_or_religious_trusts",
-        "it_faqs_on_provisions_useful_for_non_residents",
         "it_faqs_on_statement_of_financial_transactions_and_reportable_a",
+        "it_faqs_on_charitable_or_religious_trusts",
         "it_faqs_on_assessments_under_the_income_tax_law",
-        "it_faqs_on_permanent_account_number"
+        "it_faqs_on_permanent_account_number",
+        "it_faqs_on_assessments_under_the_income_tax_law"
       ],
       "citations": [],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.8,
-        "rerank_s": 0.77,
-        "generate_s": 2.25,
-        "total_s": 3.82
+        "retrieve_s": 1.31,
+        "rerank_s": 1.18,
+        "total_s": 2.49
       },
-      "latency_s": 3.82,
+      "latency_s": 2.49,
       "problems": []
     },
     {
@@ -613,20 +593,20 @@
       "unsupported": [],
       "retrieved": [
         "it_faqs_on_capital_gains",
-        "it_faqs_on_capital_gains",
         "it_faqs_on_gifts_received_by_an_individual_or_huf",
+        "it_faqs_on_capital_gains",
         "it_faqs_on_gifts_received_by_an_individual_or_huf",
         "it_faqs_on_gifts_received_by_an_individual_or_huf"
       ],
       "citations": [],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.77,
-        "rerank_s": 1.09,
-        "generate_s": 0.38,
-        "total_s": 2.23
+        "retrieve_s": 2.08,
+        "rerank_s": 0.62,
+        "generate_s": 0.56,
+        "total_s": 3.28
       },
-      "latency_s": 2.23,
+      "latency_s": 3.28,
       "problems": []
     },
     {
@@ -634,7 +614,7 @@
       "type": "gst",
       "question": "Is there a minimum amount below which a GST refund is not paid?",
       "answerable": true,
-      "answer": "Yes, there is a minimum threshold of Rs. 1,000 below which a GST refund is not paid [1]. This threshold applies to the total refund amount across all tax heads combined, not separately for each tax head [1]. However, this minimum threshold does not apply to refunds on account of goods exported out of India with payment of tax [1].",
+      "answer": "Yes, a threshold of Rs.1,000 continues to apply below which refund is not paid [1]. The threshold of Rs. 1,000 is applied with reference to the total refund amount payable across all tax heads taken together, rather than separately for each individual tax head [1]. However, this minimum threshold of Rs. 1000 is not applicable in respect of refund on account of goods exported out of India with payment of tax [1].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -658,12 +638,12 @@
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.89,
-        "rerank_s": 0.97,
-        "generate_s": 1.88,
-        "total_s": 3.74
+        "retrieve_s": 1.57,
+        "rerank_s": 1.02,
+        "generate_s": 0.7,
+        "total_s": 3.28
       },
-      "latency_s": 3.74,
+      "latency_s": 3.28,
       "problems": []
     },
     {
@@ -671,7 +651,7 @@
       "type": "gst",
       "question": "From what date do the GST rate changes recommended by the 56th GST Council take effect?",
       "answerable": true,
-      "answer": "The GST rate changes recommended by the 56th GST Council take effect from 22nd September, 2025, for goods and services other than cigarettes, chewing tobacco products like zarda, unmanufactured tobacco, and beedi [1].",
+      "answer": "The changes in GST rates on services and goods take effect from 22nd September, 2025 [1]. This excludes cigarettes, chewing tobacco products like zarda, unmanufactured tobacco and beedi, for which the existing rates of GST and compensation cess continue and new rates will be implemented at a later date to be notified [1].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -695,12 +675,12 @@
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.9,
-        "rerank_s": 1.19,
-        "generate_s": 1.1,
-        "total_s": 3.2
+        "retrieve_s": 1.36,
+        "rerank_s": 1.09,
+        "generate_s": 0.69,
+        "total_s": 3.15
       },
-      "latency_s": 3.2,
+      "latency_s": 3.15,
       "problems": []
     },
     {
@@ -708,7 +688,7 @@
       "type": "gst",
       "question": "Are individual life insurance policies exempt from GST, and which policies are covered?",
       "answerable": true,
-      "answer": "Individual life insurance policies are exempt from GST under the recommended exemption [1]. The exemption covers all individual life insurance policies, including term, ULIP, and endowment plans, as well as reinsurance services thereof [1].",
+      "answer": "Individual life insurance policies are exempt from GST [1]. The policies covered are all individual life insurance policies including term, ULIP, and endowment plans, and reinsurance services thereof [1].",
       "refused": false,
       "timed_out": false,
       "truncated": false,
@@ -732,12 +712,12 @@
       ],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.8,
-        "rerank_s": 0.81,
-        "generate_s": 1.16,
-        "total_s": 2.76
+        "retrieve_s": 1.35,
+        "rerank_s": 1.15,
+        "generate_s": 0.54,
+        "total_s": 3.04
       },
-      "latency_s": 2.76,
+      "latency_s": 3.04,
       "problems": []
     },
     {
@@ -758,21 +738,20 @@
       "faithfulness": null,
       "unsupported": [],
       "retrieved": [
-        "it_faqs_on_assessments_under_the_income_tax_law",
         "it_faqs_on_filing_the_return_of_income",
         "it_faqs_on_filing_the_return_of_income",
         "efiling_e_filing_itr1_form_sahaj_faq",
-        "it_faqs_on_filing_the_return_of_income"
+        "it_faqs_on_filing_the_return_of_income",
+        "it_faqs_on_interest_under_section_234a_234b_234c_and_234d"
       ],
       "citations": [],
       "fallbacks": [],
       "timings": {
-        "retrieve_s": 0.75,
-        "rerank_s": 1.25,
-        "generate_s": 0.52,
-        "total_s": 2.52
+        "retrieve_s": 1.47,
+        "rerank_s": 1.67,
+        "total_s": 3.13
       },
-      "latency_s": 2.52,
+      "latency_s": 3.13,
       "problems": []
     }
   ]
