@@ -1,0 +1,17 @@
+.env
+__pycache__/
+index/
+.venv/
+venv/
+.venv312/
+# course material, working files and outdated sources
+project-handouts.txt
+RAG_concepts.txt
+data/excluded/
+submission/
+eval/report_offline.md
+eval/results_offline.json
+.streamlit/secrets.toml
+*.pyc
+.env.*
+!.env.example
