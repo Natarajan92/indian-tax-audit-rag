@@ -17,15 +17,15 @@
 | **Ingestion + cleaning** | FAQ accordions, portal pages and text PDFs stored as JSON; scanned PDFs skipped. Cleaning drops zero-width characters, link boilerplate, leftover "View More" buttons and navigation menus, and strips FAQ numbering ("28.") from GST and portal text, because the model was citing it as source [28]. Every chunk carries `title`, `url`, `doc_type` (income-tax / gst), `date`, `law`. |
 | **Ingestion + freshness** | Manual re-pull after each Finance Act, GST Council meeting and major circular. Freshness SLA: within 30 days of a change, and at least once a year. Re-running ingest is idempotent: stable chunk ids (`doc_id#n`) are upserted and ids that no longer exist are deleted. `date` is the publication or last-reviewed date where the source states one, otherwise the retrieval date. The Income-tax Act, 2025 replaces the 1961 Act from 1 Apr 2026; this corpus is the 1961-Act material, the right reference for AY 2026-27 returns. |
 | **Chunking + embedding** | `RecursiveCharacterTextSplitter`, 2,400 chars (~600 tokens), 300 overlap, separators prefer FAQ boundaries. Title prefixed to every chunk. Embeddings: Nebius `Qwen/Qwen3-Embedding-8B` at its native 4096 dimensions. Offline fallback: TF-IDF + SVD. |
-| **Retrieve** | **Pinecone** serverless (cosine, 4096) for dense + BM25 (tokenizer keeps `80TTB`, `10(13A)` intact), fused with weighted RRF (0.5/0.5). The top 10 fused candidates are **reranked by the LLM** (0-10 scores in one call); the best 5 scoring >= 5 go to the generator. Why Pinecone: a managed, persistent index shared by every deployment, with metadata on each vector and id-level upserts and deletes, instead of a local FAISS file rebuilt in full each time. |
-| **Grade / route** | LangGraph: `retrieve -> rerank -> generate | refuse`. Reranking and relevance grading are one LLM call, so reranking adds no extra step. No relevant chunk -> refusal. The generator can also return `NOT_FOUND` -> refusal. |
-| **Generate** | Nebius `DeepSeek-V4.1-Flash-1017-fast` (reasoning off), temperature 0, with `Qwen3-30B-A3B` as backup; source-only answers with `[n]` citations under 120 words. Citation numbers that don't exist are removed. The answer is streamed as it is written. Connections are reused, stalled calls get backup requests (a different model for generation), query embeddings are cached, and the index is loaded at startup. Target < 8 s; hard limit 25 s. |
+| **Retrieve** | **Pinecone** serverless (cosine, 4096) for dense + BM25 (tokenizer keeps `80TTB`, `10(13A)` intact), fused with weighted RRF (0.5/0.5). The top 10 fused candidates are **reranked by the LLM** (0-10 scores in one call); the best 5 scoring >= 5 go to the generator. Every answer uses both searches: if either fails, the app asks the user to try again instead of answering from one. Why Pinecone: a managed, persistent index shared by every deployment, with metadata on each vector and id-level upserts and deletes, instead of a local FAISS file rebuilt in full each time. |
+| **Grade / route** | LangGraph: `retrieve -> rerank -> generate | refuse`, stopping after `retrieve` if hybrid search fails. Reranking and relevance grading are one LLM call, so reranking adds no extra step. No relevant chunk -> refusal. The generator can also return `NOT_FOUND` -> refusal. |
+| **Generate** | Nebius `DeepSeek-V4.1-Flash-1017-fast` (reasoning off), temperature 0, with `Qwen3-30B-A3B` as backup; source-only answers with `[n]` citations under 120 words. Citation numbers that don't exist are removed. The answer is streamed as it is written. Connections are reused, stalled calls get backup requests (a different model for generation), query embeddings are cached, and the index is loaded at startup. Target < 8 s; hard limit 25 s. Retrieval may use up to 14 s of that (embedding 12 s), so a slow embedding call makes the answer slower rather than dropping semantic search. |
 | **Evaluate** | 19 questions (9 direct, 2 ambiguous, 1 multi-doc, 3 GST, 4 unanswerable). Hit@5, MRR before/after rerank, keyword accuracy, refusals, valid citations, faithfulness (independent LLM judge), latency. Timeouts count as failures. `eval/report_nebius.md` includes a failure analysis generated from the rows. |
 
 ## Architecture
 
 ```
-question -> retrieve (BM25 + Pinecone, RRF, top-10)
+question -> retrieve (BM25 + Pinecone, RRF, top-10) -- a search fails --> "please try again"
               |
               v
             rerank (LLM scores 0-10, keeps the best 5 relevant)
@@ -68,9 +68,9 @@ Faithfulness is scored by GLM-5.3, a different model family from the answer mode
 | Expected keywords present | 11 of 12 | 11 of 12 | 14 of 15 |
 | Correct refusals | 3 of 3 | 2 of 3 | 3 of 4 |
 | Faithfulness (GLM judge) | 94.4% | 100% | 100% |
-| Median time | 4.6 s | 3.6 s | 3.3 s |
-| Slowest answer | 8.6 s | 5.5 s | 5.5 s |
-| Over 8 s | 2 | 0 | 0 |
+| Median time | 4.6 s | 4.0 s | 4.0 s |
+| Slowest answer | 8.6 s | 8.9 s | 8.9 s |
+| Over 8 s | 2 | 1 | 1 |
 
 The first version's faithfulness was measured in a separate run of the same pipeline.
 
@@ -89,7 +89,9 @@ Qwen also made errors that matter to a taxpayer. It said a return can be correct
 ### Reranking and latency
 
 - **Reranking** (exact chunk, 16 reworded questions, Qwen as reranker): hit@5 rose from 11 to 14 and MRR from 0.62 to 0.71.
-- **Latency stress test** (57 answers with DeepSeek): median 2.8 s, 90th percentile 3.9 s, slowest 6.7 s, none over 8 s, none failed. One used keyword search only because an embedding call was slow.
+- **Hybrid search on every answer** (final version): in the evaluation, no answer used keyword search only, median 4.0 s, slowest 8.9 s. A second run of the same 19 questions: both searches returned results on all 19, median 5.2 s, slowest 11.4 s. Across both runs, 2 of 38 answers took over 8 s and none failed.
+- **What limits speed:** the Nebius embedding call. Without backup requests, 6 of 12 calls took over 3 s (slowest 16.4 s). After the first query, Pinecone took 0.3 to 0.5 s.
+- **Earlier latency stress test** (57 answers with DeepSeek, before the keyword-only fallback was removed): median 2.8 s, 90th percentile 3.9 s, slowest 6.7 s, none over 8 s, none failed. One used keyword search only because an embedding call was slow.
 
 See [docs/project_doc.md](docs/project_doc.md) for the failure analysis and iterations.
 
