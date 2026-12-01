@@ -52,7 +52,7 @@ def diagnose(r: dict) -> list[tuple[str, str]]:
     """(stage, what went wrong) for one result row. Empty if nothing did."""
     out = []
     if r["timed_out"]:
-        out.append(("latency", "no answer returned (hard limit or both models failed)"))
+        out.append(("latency", "no answer returned (retrieval failed, hard limit or both models failed)"))
     if r["answerable"]:
         if r["rank_fused"] is None:
             out.append(("retrieval", "no expected document in the fused candidates"))

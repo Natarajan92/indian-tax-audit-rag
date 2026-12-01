@@ -16,7 +16,7 @@ from langgraph.graph import END, StateGraph
 from . import config
 from .latency import hedged, stream_hedged
 from .prompts import ANSWER_TEMPLATE, RERANK_PROMPT, SYSTEM_PROMPT
-from .retriever import retrieve_with_status, tokenize
+from .retriever import retrieve, tokenize
 
 log = logging.getLogger(__name__)
 
@@ -50,10 +50,14 @@ def _remaining(state: RAGState) -> float:
 
 def retrieve_node(state: RAGState) -> RAGState:
     t = time.time()
-    docs, fb = retrieve_with_status(state["question"], config.RERANK_POOL)
-    return {"candidates": docs, "documents": docs[: config.TOP_K], "fallbacks": [fb] if fb else [],
-            "timings": {"retrieve_s": round(time.time() - t, 2)},
-            "mode": "nebius" if config.USE_LLM else "offline"}
+    mode, failed, docs = "nebius" if config.USE_LLM else "offline", {}, []
+    try:
+        docs = retrieve(state["question"], config.RERANK_POOL)
+    except Exception as e:  # never answer from half of the hybrid search
+        log.error("hybrid retrieval failed (%s: %s)", type(e).__name__, str(e)[:200])
+        failed = {"answer": config.TIMEOUT_MSG, "refused": False, "timed_out": True, "citations": []}
+    return {"candidates": docs, "documents": docs[: config.TOP_K], "fallbacks": [],
+            "timings": {"retrieve_s": round(time.time() - t, 2)}, "mode": mode, **failed}
 
 
 def _lexical_relevance(question: str, doc: Document) -> float:
@@ -200,6 +204,10 @@ def refuse_node(state: RAGState) -> RAGState:
     return {"answer": config.REFUSAL, "refused": True, "citations": []}
 
 
+def route_after_retrieve(state: RAGState) -> str:
+    return "stop" if state.get("timed_out") else "rerank"
+
+
 def route_after_rerank(state: RAGState) -> str:
     return "generate" if state.get("relevant") else "refuse"
 
@@ -212,7 +220,7 @@ def build_graph():
     g.add_node("generate", generate_node)
     g.add_node("refuse", refuse_node)
     g.set_entry_point("retrieve")
-    g.add_edge("retrieve", "rerank")
+    g.add_conditional_edges("retrieve", route_after_retrieve, {"stop": END, "rerank": "rerank"})
     g.add_conditional_edges("rerank", route_after_rerank, {"generate": "generate", "refuse": "refuse"})
     g.add_edge("generate", END)
     g.add_edge("refuse", END)
@@ -238,7 +246,7 @@ def warm_up() -> None:
     get_retriever()
     if config.USE_LLM:
         from .models import chat_model
-        for fn in (lambda: retrieve_with_status("advance tax"),
+        for fn in (lambda: retrieve("advance tax"),
                    lambda: chat_model(max_tokens=config.ANSWER_MAX_TOKENS).invoke("Reply OK"),
                    lambda: chat_model(max_tokens=120).invoke("Reply OK")):
             try:

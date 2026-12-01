@@ -58,8 +58,7 @@ if question:
         live.markdown(body)
         st.caption(f"⏱ {out['timings']}")
         if out.get("fallbacks"):
-            notes = {"bm25_only": "keyword search only (semantic search was too slow)",
-                     "rerank_failed": "results not reranked (the model was too slow)",
+            notes = {"rerank_failed": "results not reranked (the model was too slow)",
                      "fallback_model": "answered by the backup model"}
             st.caption("⚠️ Reduced quality: " + "; ".join(notes.get(f, f) for f in out["fallbacks"]))
         if out.get("truncated"):

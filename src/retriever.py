@@ -1,15 +1,12 @@
 """Hybrid retriever: BM25 (exact section numbers) + dense Pinecone, fused with weighted RRF."""
 from __future__ import annotations
 
-import logging
 import pickle
 import re
 from functools import lru_cache
 
 from . import config
 from .latency import hedged
-
-log = logging.getLogger(__name__)
 
 try:  # LangChain >= 1.0 moved the classic retrievers
     from langchain_classic.retrievers import EnsembleRetriever
@@ -67,15 +64,7 @@ def get_retriever():
 
 
 def retrieve(question: str, k: int | None = None):
-    return retrieve_with_status(question, k)[0]
-
-
-def retrieve_with_status(question: str, k: int | None = None):
-    """Returns (docs, fallback). fallback is "bm25_only" if the embedding call failed or timed out."""
-    r, fallback = get_retriever(), None
-    try:
-        docs = hedged(lambda: r.invoke(question), config.RETRIEVE_DEADLINE_S, 99, copies=1)
-    except Exception as e:
-        log.warning("dense retrieval failed (%s); using BM25 only", type(e).__name__)
-        docs, fallback = r.retrievers[0].invoke(question), "bm25_only"
-    return docs[: (k or config.TOP_K)], fallback
+    """Fused BM25 + dense results. Raises if either fails: there is no BM25-only or dense-only result."""
+    r = get_retriever()
+    docs = hedged(lambda: r.invoke(question), config.RETRIEVE_DEADLINE_S, 99, copies=1)
+    return docs[: (k or config.TOP_K)]

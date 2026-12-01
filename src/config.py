@@ -52,12 +52,13 @@ RERANK_POOL = int(os.getenv("RERANK_POOL", "10"))
 RERANK_MIN_SCORE = float(os.getenv("RERANK_MIN_SCORE", "5"))
 
 # Latency (seconds). A stalled request gets a backup request ("hedge") and the first reply wins.
-# Retrieval and reranking have deadlines, because they can degrade safely. Generation does not get
-# cut off at the target: an answer being written is always shown, up to HARD_LIMIT_S.
+# Retrieval needs both BM25 and dense search, so its deadline only catches a service that is really
+# down: Nebius embedding calls often take 3-10 s. Reranking can be skipped safely, so its deadline is
+# short. Generation isn't cut off at the target: it is always shown, up to HARD_LIMIT_S.
 LATENCY_TARGET_S = float(os.getenv("LATENCY_TARGET_S", "8"))
 HARD_LIMIT_S = float(os.getenv("HARD_LIMIT_S", "25"))
-EMBED_DEADLINE_S, EMBED_HEDGE_S, EMBED_COPIES = 3.0, 0.5, 3
-RETRIEVE_DEADLINE_S = 3.8  # embedding + Pinecone query
+EMBED_DEADLINE_S, EMBED_HEDGE_S, EMBED_COPIES = 12.0, 0.5, 3
+RETRIEVE_DEADLINE_S = 14.0  # embedding + Pinecone query
 RERANK_DEADLINE_S, RERANK_HEDGE_S = 2.5, 1.2
 GEN_HEDGE_S = 2.0  # no first token by then: start the fallback model too
 ANSWER_MAX_TOKENS = int(os.getenv("ANSWER_MAX_TOKENS", "350"))
